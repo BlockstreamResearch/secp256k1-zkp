@@ -317,6 +317,14 @@ static void test_schnorrsig_aggregate_overflow_internal(void) {
         /* Should not verify */
         CHECK(secp256k1_schnorrsig_aggverify(CTX, pubkeys, msgs32, n, aggsig, aggsig_len) == 0);
     }
+    /* We check that verification returns 0 if s equals the group order. With
+     * n = 0, s = 0 verifies (spec test vector 0) and the group order reduces
+     * to 0, so only the overflow check rejects it. */
+    {
+        size_t aggsig_len = 32;
+        memcpy(aggsig, secp256k1_group_order_bytes, 32);
+        CHECK(secp256k1_schnorrsig_aggverify(CTX, NULL, NULL, 0, aggsig, aggsig_len) == 0);
+    }
 }
 
 DEFINE_SHA256_TRANSFORM_PROBE(sha256_schnorrsig_halfagg)
