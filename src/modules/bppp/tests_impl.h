@@ -96,11 +96,11 @@ static void test_bppp_generators_fixed(void) {
 
     len = 99;
     CHECK(secp256k1_bppp_generators_serialize(CTX, gens, gens_ser, &len));
-    CHECK(secp256k1_memcmp_var(gens_ser, fixed_first_3, sizeof(fixed_first_3)) == 0);
+    CHECK(memcmp(gens_ser, fixed_first_3, sizeof(fixed_first_3)) == 0);
 
     len = sizeof(gens_ser);
     CHECK(secp256k1_bppp_generators_serialize(CTX, gens, gens_ser, &len));
-    CHECK(secp256k1_memcmp_var(gens_ser, fixed_first_3, sizeof(fixed_first_3)) == 0);
+    CHECK(memcmp(gens_ser, fixed_first_3, sizeof(fixed_first_3)) == 0);
 
     secp256k1_bppp_generators_destroy(CTX, gens);
 }
@@ -118,7 +118,7 @@ static void test_bppp_tagged_hash(void) {
     secp256k1_bppp_sha256_tagged_commitment_init(&sha_cached);
     secp256k1_sha256_finalize(hash_ctx, &sha, output);
     secp256k1_sha256_finalize(hash_ctx, &sha_cached, output_cached);
-    CHECK(secp256k1_memcmp_var(output, output_cached, 32) == 0);
+    CHECK(memcmp(output, output_cached, 32) == 0);
 
     {
         unsigned char expected[32] = { 0x21, 0x2F, 0xB6, 0x4F, 0x9D, 0x8C, 0x3B, 0xC5,
@@ -128,7 +128,7 @@ static void test_bppp_tagged_hash(void) {
         secp256k1_bppp_sha256_tagged_commitment_init(&sha);
         secp256k1_bppp_challenge_scalar(hash_ctx, &s, &sha, 0);
         secp256k1_scalar_get_b32(output, &s);
-        CHECK(secp256k1_memcmp_var(output, expected, sizeof(output)) == 0);
+        CHECK(memcmp(output, expected, sizeof(output)) == 0);
     }
 
     {
@@ -140,7 +140,7 @@ static void test_bppp_tagged_hash(void) {
         secp256k1_sha256_write(hash_ctx, &sha, tmp, sizeof(tmp));
         secp256k1_bppp_challenge_scalar(hash_ctx, &s, &sha, 0);
         secp256k1_scalar_get_b32(output, &s);
-        CHECK(secp256k1_memcmp_var(output, expected, sizeof(output)) == 0);
+        CHECK(memcmp(output, expected, sizeof(output)) == 0);
     }
 }
 
@@ -623,7 +623,7 @@ static void norm_arg_prove_vectors_helper(secp256k1_scratch *scratch, const unsi
         return;
     }
     CHECK(plen == myplen);
-    CHECK(secp256k1_memcmp_var(proof, myproof, plen) == 0);
+    CHECK(memcmp(proof, myproof, plen) == 0);
 
     CHECK(secp256k1_bppp_commit(CTX, scratch, &commit, gs, n_vec, n_vec_len, l_vec, c_vec_len, c_vec, c_vec_len, &mu));
     secp256k1_sha256_initialize(&transcript);
@@ -687,7 +687,7 @@ static void test_bppp_ctx_sha256(void) {
     secp256k1_bppp_generators_destroy(ctx, gens);
     CHECK(sha256_bppp_called);
     /* Outputs must differ if custom compression was used */
-    CHECK(secp256k1_memcmp_var(out_default, out_custom, 66) != 0);
+    CHECK(memcmp(out_default, out_custom, 66) != 0);
 
     secp256k1_context_destroy(ctx);
 }

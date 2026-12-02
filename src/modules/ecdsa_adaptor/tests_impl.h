@@ -125,7 +125,7 @@ static void test_ecdsa_adaptor_spec_vectors_check_decrypt(const unsigned char *a
     CHECK(secp256k1_ecdsa_adaptor_decrypt(CTX, &s, decryption_key32, adaptor_sig162) == 1);
     CHECK(secp256k1_ecdsa_signature_serialize_compact(CTX, signature, &s) == 1);
 
-    CHECK(expected == !(secp256k1_memcmp_var(signature, signature64, 64)));
+    CHECK(expected == !(memcmp(signature, signature64, 64)));
 }
 
 /* Helper function for test_ecdsa_adaptor_spec_vectors
@@ -142,7 +142,7 @@ static void test_ecdsa_adaptor_spec_vectors_check_recover(const unsigned char *a
     CHECK(secp256k1_ecdsa_signature_parse_compact(CTX, &sig, signature64) == 1);
     CHECK(expected == secp256k1_ecdsa_adaptor_recover(CTX, deckey32, &sig, adaptor_sig162, &encryption_key));
     if (decryption_key32 != NULL) {
-        CHECK(expected == !(secp256k1_memcmp_var(deckey32, decryption_key32, 32)));
+        CHECK(expected == !(memcmp(deckey32, decryption_key32, 32)));
     }
 }
 
@@ -158,7 +158,7 @@ static void test_ecdsa_adaptor_spec_vectors_check_serialization(const unsigned c
     CHECK(expected == secp256k1_ecdsa_adaptor_sig_deserialize(&r, &sigr, &rp, &sp, &dleq_proof_e, &dleq_proof_s, adaptor_sig162));
     if (expected == 1) {
         secp256k1_ecdsa_adaptor_sig_serialize(buf, &r, &rp, &sp, &dleq_proof_e, &dleq_proof_s);
-        CHECK(secp256k1_memcmp_var(buf, adaptor_sig162, 162) == 0);
+        CHECK(memcmp(buf, adaptor_sig162, 162) == 0);
     }
 }
 
@@ -711,7 +711,7 @@ static void nonce_function_ecdsa_adaptor_bitflip(unsigned char **args, size_t n_
     CHECK(nonce_function_ecdsa_adaptor(nonces[0], args[0], args[1], args[2], args[3], algolen, args[4]) == 1);
     testrand_flip(args[n_flip], n_bytes);
     CHECK(nonce_function_ecdsa_adaptor(nonces[1], args[0], args[1], args[2], args[3], algolen, args[4]) == 1);
-    CHECK(secp256k1_memcmp_var(nonces[0], nonces[1], 32) != 0);
+    CHECK(memcmp(nonces[0], nonces[1], 32) != 0);
 }
 
 static void run_nonce_function_ecdsa_adaptor_tests(void) {
@@ -788,7 +788,7 @@ static void run_nonce_function_ecdsa_adaptor_tests(void) {
         size_t algolen_tmp = (algolen + offset) % algolen;
 
         CHECK(nonce_function_ecdsa_adaptor(nonce2, msg, key, pk, algo, algolen_tmp, NULL) == 1);
-        CHECK(secp256k1_memcmp_var(nonce, nonce2, 32) != 0);
+        CHECK(memcmp(nonce, nonce2, 32) != 0);
     }
 
     /* NULL aux_rand argument is allowed. */
@@ -826,10 +826,10 @@ static void test_ecdsa_adaptor_api(void) {
     /* Test bad nonce functions */
     memset(asig, 1, sizeof(asig));
     CHECK(secp256k1_ecdsa_adaptor_encrypt(CTX, asig, sk, &enckey, msg, ecdsa_adaptor_nonce_function_failing, NULL) == 0);
-    CHECK(secp256k1_memcmp_var(asig, zeros162, sizeof(asig)) == 0);
+    CHECK(memcmp(asig, zeros162, sizeof(asig)) == 0);
     memset(asig, 1, sizeof(asig));
     CHECK(secp256k1_ecdsa_adaptor_encrypt(CTX, asig, sk, &enckey, msg, ecdsa_adaptor_nonce_function_0, NULL) == 0);
-    CHECK(secp256k1_memcmp_var(asig, zeros162, sizeof(asig)) == 0);
+    CHECK(memcmp(asig, zeros162, sizeof(asig)) == 0);
 
     CHECK(secp256k1_ecdsa_adaptor_encrypt(CTX, asig, sk, &enckey, msg, NULL, NULL) == 1);
     CHECK(secp256k1_ecdsa_adaptor_verify(CTX, asig, &pubkey, msg, &enckey) == 1);
@@ -882,7 +882,7 @@ static void adaptor_tests_internal_impl(secp256k1_nonce_function_hardened_ecdsa_
         /* Test overflowing seckey */
         memset(big, 0xFF, 32);
         CHECK(secp256k1_ecdsa_adaptor_encrypt(CTX, adaptor_sig_tmp, big, &enckey, msg, NULL, NULL) == 0);
-        CHECK(secp256k1_memcmp_var(adaptor_sig_tmp, zeros162, sizeof(adaptor_sig)) == 0);
+        CHECK(memcmp(adaptor_sig_tmp, zeros162, sizeof(adaptor_sig)) == 0);
     }
     {
         /* Test adaptor_sig_serialize roundtrip */
@@ -895,7 +895,7 @@ static void adaptor_tests_internal_impl(secp256k1_nonce_function_hardened_ecdsa_
         CHECK(secp256k1_ecdsa_adaptor_sig_deserialize(&r, &sigr, &rp, &sp, &dleq_proof_e, &dleq_proof_s, adaptor_sig) == 1);
 
         secp256k1_ecdsa_adaptor_sig_serialize(adaptor_sig_tmp, &r, &rp, &sp, &dleq_proof_e, &dleq_proof_s);
-        CHECK(secp256k1_memcmp_var(adaptor_sig_tmp, adaptor_sig, sizeof(adaptor_sig_tmp)) == 0);
+        CHECK(memcmp(adaptor_sig_tmp, adaptor_sig, sizeof(adaptor_sig_tmp)) == 0);
     }
     {
         /* Test adaptor_sig_deserialize */
@@ -1025,7 +1025,7 @@ static void adaptor_tests_internal_impl(secp256k1_nonce_function_hardened_ecdsa_
         secp256k1_ecdsa_signature s;
         memset(big, 0xFF, 32);
         CHECK(secp256k1_ecdsa_adaptor_decrypt(CTX, &s, big, adaptor_sig) == 0);
-        CHECK(secp256k1_memcmp_var(&s.data[0], zeros64, sizeof(&s.data[0])) == 0);
+        CHECK(memcmp(s.data, zeros64, sizeof(s.data)) == 0);
     }
     {
         /* Test key recover */
@@ -1033,7 +1033,7 @@ static void adaptor_tests_internal_impl(secp256k1_nonce_function_hardened_ecdsa_
         unsigned char adaptor_sig_tmp[162];
 
         CHECK(secp256k1_ecdsa_adaptor_recover(CTX, decryption_key_tmp, &sig, adaptor_sig, &enckey) == 1);
-        CHECK(secp256k1_memcmp_var(deckey, decryption_key_tmp, sizeof(deckey)) == 0);
+        CHECK(memcmp(deckey, decryption_key_tmp, sizeof(deckey)) == 0);
 
         /* Test failed sp deserialization */
         memcpy(adaptor_sig_tmp, adaptor_sig, sizeof(adaptor_sig_tmp));
@@ -1123,7 +1123,7 @@ static void multi_hop_lock_tests_internal(void) {
     secp256k1_scalar_negate(&t1, &t1);
     secp256k1_scalar_add(&deckey, &deckey, &t1);
     secp256k1_scalar_get_b32(buf, &deckey);
-    CHECK(secp256k1_memcmp_var(buf, pop, 32) == 0);
+    CHECK(memcmp(buf, pop, 32) == 0);
 }
 
 static void adaptor_test_issue335(void) {
@@ -1178,7 +1178,7 @@ static void adaptor_test_issue335(void) {
         CHECK(secp256k1_ecdsa_adaptor_verify(CTX, adaptor_sig_tmp, &pubkey, msg, &enckey) == 1);
         /* Increment the last least significant bit of e. */
         adaptor_sig_tmp[129] = 0x01;
-        CHECK(secp256k1_memcmp_var(adaptor_sig_tmp, adaptor_sig, sizeof(adaptor_sig)) == 0);
+        CHECK(memcmp(adaptor_sig_tmp, adaptor_sig, sizeof(adaptor_sig)) == 0);
     }
 }
 
@@ -1202,7 +1202,7 @@ static void test_ecdsa_adaptor_ctx_sha256(void) {
     CHECK(secp256k1_ecdsa_adaptor_encrypt(ctx, out_custom, sk, &enckey, msg32, NULL, NULL));
     CHECK(sha256_ecdsa_adaptor_called);
     /* Outputs must differ if custom compression was used */
-    CHECK(secp256k1_memcmp_var(out_default, out_custom, 162) != 0);
+    CHECK(memcmp(out_default, out_custom, 162) != 0);
 
     /* Verification also hashes through the ctx (DLEQ challenge): under the same
      * override it must accept the custom adaptor signature, while the default

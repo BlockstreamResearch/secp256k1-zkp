@@ -100,7 +100,7 @@ int secp256k1_borromean_verify(const secp256k1_hash_ctx *hash_ctx, secp256k1_sca
     secp256k1_sha256_write(hash_ctx, &sha256_e0, m, mlen);
     secp256k1_sha256_finalize(hash_ctx, &sha256_e0, tmp);
     secp256k1_sha256_clear(&sha256_e0);
-    return secp256k1_memcmp_var(e0, tmp, 32) == 0;
+    return memcmp(e0, tmp, 32) == 0;
 }
 
 int secp256k1_borromean_sign(const secp256k1_hash_ctx *hash_ctx, const secp256k1_ecmult_gen_context *ecmult_gen_ctx,

@@ -31,7 +31,7 @@ static int secp256k1_bppp_parse_one_of_points(secp256k1_ge *pt, const unsigned c
         return 0;
     }
     /* Check if the input array encodes the point at infinity */
-    if ((secp256k1_memcmp_var(tmp, &in65[1 + 32*idx], 32)) != 0) {
+    if ((memcmp(tmp, &in65[1 + 32*idx], 32)) != 0) {
         tmp[0] = 2 | ((in65[0] & (2 - idx)) >> (1 - idx));
         memcpy(&tmp[1], &in65[1 + 32*idx], 32);
     } else {

@@ -66,7 +66,7 @@ void test_schnorrsig_aggregate_internal(void) {
         size_t aggsig_len2 = sizeof(aggsig2);
         CHECK(secp256k1_schnorrsig_aggregate(CTX, aggsig2, &aggsig_len2, pubkeys, msgs32, sigs64, n));
         CHECK(aggsig_len == aggsig_len2);
-        CHECK(secp256k1_memcmp_var(aggsig, aggsig2, aggsig_len) == 0);
+        CHECK(memcmp(aggsig, aggsig2, aggsig_len) == 0);
     }
 }
 
@@ -317,6 +317,14 @@ static void test_schnorrsig_aggregate_overflow_internal(void) {
         /* Should not verify */
         CHECK(secp256k1_schnorrsig_aggverify(CTX, pubkeys, msgs32, n, aggsig, aggsig_len) == 0);
     }
+    /* We check that verification returns 0 if s equals the group order. With
+     * n = 0, s = 0 verifies (spec test vector 0) and the group order reduces
+     * to 0, so only the overflow check rejects it. */
+    {
+        size_t aggsig_len = 32;
+        memcpy(aggsig, secp256k1_group_order_bytes, 32);
+        CHECK(secp256k1_schnorrsig_aggverify(CTX, NULL, NULL, 0, aggsig, aggsig_len) == 0);
+    }
 }
 
 DEFINE_SHA256_TRANSFORM_PROBE(sha256_schnorrsig_halfagg)
@@ -350,7 +358,7 @@ static void test_schnorrsig_halfagg_ctx_sha256(void) {
     CHECK(secp256k1_schnorrsig_aggregate(ctx, aggsig_custom, &aggsig_len, pks, msgs, sigs, 2));
     CHECK(sha256_schnorrsig_halfagg_called);
     /* Outputs must differ if custom compression was used */
-    CHECK(secp256k1_memcmp_var(aggsig_default, aggsig_custom, 96) != 0);
+    CHECK(memcmp(aggsig_default, aggsig_custom, 96) != 0);
 
     /* Aggregate verification also hashes through the ctx. With input signatures
      * created under the same override it must accept the aggregate signature,

@@ -278,6 +278,28 @@ jobs:
       - *CI_SCRIPT_IN_DOCKER
       - *PRINT_LOGS
 
+  riscv64_debian:
+    name: "riscv64: Linux (Debian stable, QEMU)"
+    runs-on: ubuntu-latest
+    needs: docker_cache
+
+    strategy:
+      matrix:
+        configuration:
+          - env_vars: {}
+
+    env:
+      WRAPPER_CMD: 'qemu-riscv64'
+      SECP256K1_TEST_ITERS: 16
+      HOST: 'riscv64-linux-gnu'
+      WITH_VALGRIND: 'no'
+      CTIMETESTS: 'no'
+
+    steps:
+      - *CHECKOUT
+      - *CI_SCRIPT_IN_DOCKER
+      - *PRINT_LOGS
+
   valgrind_debian:
     name: "Valgrind ${{ matrix.configuration.binary_arch }} (memcheck)"
     runs-on: ${{ matrix.configuration.runner }}
@@ -444,8 +466,6 @@ jobs:
 
     env:
       CC: 'clang'
-      HOMEBREW_NO_AUTO_UPDATE: 1
-      HOMEBREW_NO_INSTALL_CLEANUP: 1
       SYMBOL_CHECK: 'no'
 
     strategy:
@@ -463,6 +483,10 @@ jobs:
 
     steps:
       - *CHECKOUT
+
+      - &SETUP_HOMEBREW
+        name: Setup Homebrew
+        uses: ./.github/actions/setup-homebrew
 
       - name: Install Homebrew packages
         run: |
@@ -497,8 +521,6 @@ jobs:
 
     env:
       CC: 'clang'
-      HOMEBREW_NO_AUTO_UPDATE: 1
-      HOMEBREW_NO_INSTALL_CLEANUP: 1
       WITH_VALGRIND: 'no'
       CTIMETESTS: 'no'
       SYMBOL_CHECK: 'no'
@@ -516,6 +538,7 @@ jobs:
 
     steps:
       - *CHECKOUT
+      - *SETUP_HOMEBREW
 
       - name: Install Homebrew packages
         run: |

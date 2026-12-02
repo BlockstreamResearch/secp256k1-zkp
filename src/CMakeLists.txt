@@ -1,4 +1,11 @@
 add_library(secp256k1)
+add_library(secp256k1_modules INTERFACE)
+# Keep secp256k1_common and secp256k1_modules out of the export set.
+target_link_libraries(secp256k1
+  PRIVATE
+    $<BUILD_INTERFACE:secp256k1_common>
+    $<BUILD_INTERFACE:secp256k1_modules>
+)
 
 set_property(TARGET secp256k1 PROPERTY PUBLIC_HEADER
   ${PROJECT_SOURCE_DIR}/include/secp256k1.h
@@ -12,7 +19,9 @@ if(SECP256K1_ENABLE_MODULE_SCHNORRSIG_HALFAGG)
     message(FATAL_ERROR "Module dependency error: You have disabled the schnorrsig module explicitly, but it is required by the schnorrsig_halfagg module.")
   endif()
   set(SECP256K1_ENABLE_MODULE_SCHNORRSIG ON)
-  add_compile_definitions(ENABLE_MODULE_SCHNORRSIG_HALFAGG=1)
+  target_compile_definitions(secp256k1_modules INTERFACE
+    ENABLE_MODULE_SCHNORRSIG_HALFAGG=1
+  )
   set_property(TARGET secp256k1 APPEND PROPERTY PUBLIC_HEADER ${PROJECT_SOURCE_DIR}/include/secp256k1_schnorrsig_halfagg.h)
 endif()
 
@@ -21,17 +30,23 @@ if(SECP256K1_ENABLE_MODULE_BPPP)
     message(FATAL_ERROR "Module dependency error: You have disabled the generator module explicitly, but it is required by the bppp module.")
   endif()
   set(SECP256K1_ENABLE_MODULE_GENERATOR ON)
-  add_compile_definitions(ENABLE_MODULE_BPPP=1)
+  target_compile_definitions(secp256k1_modules INTERFACE
+    ENABLE_MODULE_BPPP=1
+  )
   set_property(TARGET secp256k1 APPEND PROPERTY PUBLIC_HEADER ${PROJECT_SOURCE_DIR}/include/secp256k1_bppp.h)
 endif()
 
 if(SECP256K1_ENABLE_MODULE_ECDSA_S2C)
-  add_compile_definitions(ENABLE_MODULE_ECDSA_S2C=1)
+  target_compile_definitions(secp256k1_modules INTERFACE
+    ENABLE_MODULE_ECDSA_S2C=1
+  )
   set_property(TARGET secp256k1 APPEND PROPERTY PUBLIC_HEADER ${PROJECT_SOURCE_DIR}/include/secp256k1_ecdsa_s2c.h)
 endif()
 
 if(SECP256K1_ENABLE_MODULE_ECDSA_ADAPTOR)
-  add_compile_definitions(ENABLE_MODULE_ECDSA_ADAPTOR=1)
+  target_compile_definitions(secp256k1_modules INTERFACE
+    ENABLE_MODULE_ECDSA_ADAPTOR=1
+  )
   set_property(TARGET secp256k1 APPEND PROPERTY PUBLIC_HEADER ${PROJECT_SOURCE_DIR}/include/secp256k1_ecdsa_adaptor.h)
 endif()
 
@@ -40,7 +55,9 @@ if(SECP256K1_ENABLE_MODULE_WHITELIST)
     message(FATAL_ERROR "Module dependency error: You have disabled the rangeproof module explicitly, but it is required by the whitelist module.")
   endif()
   set(SECP256K1_ENABLE_MODULE_RANGEPROOF ON)
-  add_compile_definitions(ENABLE_MODULE_WHITELIST=1)
+  target_compile_definitions(secp256k1_modules INTERFACE
+    ENABLE_MODULE_WHITELIST=1
+  )
   set_property(TARGET secp256k1 APPEND PROPERTY PUBLIC_HEADER ${PROJECT_SOURCE_DIR}/include/secp256k1_whitelist.h)
 endif()
 
@@ -49,7 +66,9 @@ if(SECP256K1_ENABLE_MODULE_SURJECTIONPROOF)
     message(FATAL_ERROR "Module dependency error: You have disabled the rangeproof module explicitly, but it is required by the surjectionproof module.")
   endif()
   set(SECP256K1_ENABLE_MODULE_RANGEPROOF ON)
-  add_compile_definitions(ENABLE_MODULE_SURJECTIONPROOF=1)
+  target_compile_definitions(secp256k1_modules INTERFACE
+    ENABLE_MODULE_SURJECTIONPROOF=1
+  )
   set_property(TARGET secp256k1 APPEND PROPERTY PUBLIC_HEADER ${PROJECT_SOURCE_DIR}/include/secp256k1_surjectionproof.h)
 endif()
 
@@ -58,18 +77,24 @@ if(SECP256K1_ENABLE_MODULE_RANGEPROOF)
     message(FATAL_ERROR "Module dependency error: You have disabled the generator module explicitly, but it is required by the rangeproof module.")
   endif()
   set(SECP256K1_ENABLE_MODULE_GENERATOR ON)
-  add_compile_definitions(ENABLE_MODULE_RANGEPROOF=1)
+  target_compile_definitions(secp256k1_modules INTERFACE
+    ENABLE_MODULE_RANGEPROOF=1
+  )
   set_property(TARGET secp256k1 APPEND PROPERTY PUBLIC_HEADER ${PROJECT_SOURCE_DIR}/include/secp256k1_rangeproof.h)
 endif()
 
 if(SECP256K1_ENABLE_MODULE_GENERATOR)
-  add_compile_definitions(ENABLE_MODULE_GENERATOR=1)
+  target_compile_definitions(secp256k1_modules INTERFACE
+    ENABLE_MODULE_GENERATOR=1
+  )
   set_property(TARGET secp256k1 APPEND PROPERTY PUBLIC_HEADER ${PROJECT_SOURCE_DIR}/include/secp256k1_generator.h)
 endif()
 
 
 if(SECP256K1_ENABLE_MODULE_ELLSWIFT)
-  add_compile_definitions(ENABLE_MODULE_ELLSWIFT=1)
+  target_compile_definitions(secp256k1_modules INTERFACE
+    ENABLE_MODULE_ELLSWIFT=1
+  )
   set_property(TARGET secp256k1 APPEND PROPERTY PUBLIC_HEADER ${PROJECT_SOURCE_DIR}/include/secp256k1_ellswift.h)
 endif()
 
@@ -78,7 +103,9 @@ if(SECP256K1_ENABLE_MODULE_MUSIG)
     message(FATAL_ERROR "Module dependency error: You have disabled the schnorrsig module explicitly, but it is required by the musig module.")
   endif()
   set(SECP256K1_ENABLE_MODULE_SCHNORRSIG ON)
-  add_compile_definitions(ENABLE_MODULE_MUSIG=1)
+  target_compile_definitions(secp256k1_modules INTERFACE
+    ENABLE_MODULE_MUSIG=1
+  )
   set_property(TARGET secp256k1 APPEND PROPERTY PUBLIC_HEADER ${PROJECT_SOURCE_DIR}/include/secp256k1_musig.h)
 endif()
 
@@ -87,7 +114,9 @@ if(SECP256K1_ENABLE_MODULE_SILENTPAYMENTS)
     message(FATAL_ERROR "Module dependency error: You have disabled the extrakeys module explicitly, but it is required by the silent payments module.")
   endif()
   set(SECP256K1_ENABLE_MODULE_EXTRAKEYS ON)
-  add_compile_definitions(ENABLE_MODULE_SILENTPAYMENTS=1)
+  target_compile_definitions(secp256k1_modules INTERFACE
+    ENABLE_MODULE_SILENTPAYMENTS=1
+  )
   set_property(TARGET secp256k1 APPEND PROPERTY PUBLIC_HEADER ${PROJECT_SOURCE_DIR}/include/secp256k1_silentpayments.h)
 endif()
 
@@ -96,22 +125,30 @@ if(SECP256K1_ENABLE_MODULE_SCHNORRSIG)
     message(FATAL_ERROR "Module dependency error: You have disabled the extrakeys module explicitly, but it is required by the schnorrsig module.")
   endif()
   set(SECP256K1_ENABLE_MODULE_EXTRAKEYS ON)
-  add_compile_definitions(ENABLE_MODULE_SCHNORRSIG=1)
+  target_compile_definitions(secp256k1_modules INTERFACE
+    ENABLE_MODULE_SCHNORRSIG=1
+  )
   set_property(TARGET secp256k1 APPEND PROPERTY PUBLIC_HEADER ${PROJECT_SOURCE_DIR}/include/secp256k1_schnorrsig.h)
 endif()
 
 if(SECP256K1_ENABLE_MODULE_EXTRAKEYS)
-  add_compile_definitions(ENABLE_MODULE_EXTRAKEYS=1)
+  target_compile_definitions(secp256k1_modules INTERFACE
+    ENABLE_MODULE_EXTRAKEYS=1
+  )
   set_property(TARGET secp256k1 APPEND PROPERTY PUBLIC_HEADER ${PROJECT_SOURCE_DIR}/include/secp256k1_extrakeys.h)
 endif()
 
 if(SECP256K1_ENABLE_MODULE_RECOVERY)
-  add_compile_definitions(ENABLE_MODULE_RECOVERY=1)
+  target_compile_definitions(secp256k1_modules INTERFACE
+    ENABLE_MODULE_RECOVERY=1
+  )
   set_property(TARGET secp256k1 APPEND PROPERTY PUBLIC_HEADER ${PROJECT_SOURCE_DIR}/include/secp256k1_recovery.h)
 endif()
 
 if(SECP256K1_ENABLE_MODULE_ECDH)
-  add_compile_definitions(ENABLE_MODULE_ECDH=1)
+  target_compile_definitions(secp256k1_modules INTERFACE
+    ENABLE_MODULE_ECDH=1
+  )
   set_property(TARGET secp256k1 APPEND PROPERTY PUBLIC_HEADER ${PROJECT_SOURCE_DIR}/include/secp256k1_ecdh.h)
 endif()
 
@@ -119,6 +156,7 @@ add_library(secp256k1_precomputed OBJECT EXCLUDE_FROM_ALL
   precomputed_ecmult.c
   precomputed_ecmult_gen.c
 )
+target_link_libraries(secp256k1_precomputed PRIVATE secp256k1_common secp256k1_modules)
 
 # Add objects explicitly rather than linking to the object libs to keep them
 # from being exported.
@@ -139,6 +177,7 @@ if(SECP256K1_ASM STREQUAL "arm32")
   target_sources(secp256k1_asm_arm PUBLIC
     asm/field_10x26_arm.s
   )
+  target_link_libraries(secp256k1_asm_arm PRIVATE secp256k1_common)
   target_sources(secp256k1 PRIVATE $<TARGET_OBJECTS:secp256k1_asm_arm>)
   target_sources(secp256k1_objs INTERFACE $<TARGET_OBJECTS:secp256k1_asm_arm>)
   target_link_libraries(secp256k1_asm INTERFACE secp256k1_asm_arm)
@@ -173,11 +212,11 @@ set_libtool_abi_version(secp256k1
 
 if(SECP256K1_BUILD_BENCHMARK)
   add_executable(bench bench.c)
-  target_link_libraries(bench secp256k1)
+  target_link_libraries(bench secp256k1_common secp256k1_modules secp256k1)
   add_executable(bench_internal bench_internal.c)
-  target_link_libraries(bench_internal secp256k1_precomputed secp256k1_asm)
+  target_link_libraries(bench_internal secp256k1_common secp256k1_modules secp256k1_precomputed secp256k1_asm)
   add_executable(bench_ecmult bench_ecmult.c)
-  target_link_libraries(bench_ecmult secp256k1_precomputed secp256k1_asm)
+  target_link_libraries(bench_ecmult secp256k1_common secp256k1_modules secp256k1_precomputed secp256k1_asm)
 endif()
 
 if(SECP256K1_BUILD_TESTS)
@@ -193,7 +232,7 @@ if(SECP256K1_BUILD_TESTS)
 
   function(add_executable_and_tests exe_name verify_definition)
     add_executable(${exe_name} tests.c)
-    target_link_libraries(${exe_name} secp256k1_precomputed secp256k1_asm)
+    target_link_libraries(${exe_name} secp256k1_common secp256k1_modules secp256k1_precomputed secp256k1_asm)
     target_compile_definitions(${exe_name} PRIVATE ${verify_definition} ${TEST_DEFINITIONS})
     include(DiscoverTests)
     discover_tests(${exe_name}
@@ -216,7 +255,7 @@ endif()
 if(SECP256K1_BUILD_EXHAUSTIVE_TESTS)
   # Note: do not include secp256k1_precomputed in exhaustive_tests (it uses runtime-generated tables).
   add_executable(exhaustive_tests tests_exhaustive.c)
-  target_link_libraries(exhaustive_tests secp256k1_asm)
+  target_link_libraries(exhaustive_tests secp256k1_common secp256k1_modules secp256k1_asm)
   target_compile_definitions(exhaustive_tests PRIVATE $<$<NOT:$<CONFIG:Coverage>>:VERIFY>)
   add_test(NAME secp256k1.exhaustive_tests COMMAND exhaustive_tests)
   set_tests_properties(secp256k1.exhaustive_tests PROPERTIES
@@ -226,7 +265,7 @@ endif()
 
 if(SECP256K1_BUILD_CTIME_TESTS)
   add_executable(ctime_tests ctime_tests.c)
-  target_link_libraries(ctime_tests secp256k1)
+  target_link_libraries(ctime_tests secp256k1_common secp256k1_modules secp256k1)
 endif()
 
 if(SECP256K1_INSTALL)

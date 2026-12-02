@@ -113,10 +113,10 @@ static int nonce_function_ecdsa_adaptor_impl(const secp256k1_hash_ctx *hash_ctx,
      * algorithims. An optimized tagging implementation is used if the default
      * tag is provided. */
     if (algolen == sizeof(ecdsa_adaptor_algo)
-            && secp256k1_memcmp_var(algo, ecdsa_adaptor_algo, algolen) == 0) {
+            && memcmp(algo, ecdsa_adaptor_algo, algolen) == 0) {
         secp256k1_nonce_function_ecdsa_adaptor_sha256_tagged(&sha);
     } else if (algolen == sizeof(dleq_algo)
-            && secp256k1_memcmp_var(algo, dleq_algo, algolen) == 0) {
+            && memcmp(algo, dleq_algo, algolen) == 0) {
         secp256k1_nonce_function_dleq_sha256_tagged(&sha);
     } else {
         secp256k1_sha256_initialize_tagged(hash_ctx, &sha, algo, algolen);
@@ -367,7 +367,7 @@ int secp256k1_ecdsa_adaptor_recover(const secp256k1_context* ctx, unsigned char 
         return 0;
     }
     secp256k1_ge_serialize33(&enckey_ge, enckey33);
-    if (secp256k1_memcmp_var(&enckey_expected33[1], &enckey33[1], 32) != 0) {
+    if (memcmp(&enckey_expected33[1], &enckey33[1], 32) != 0) {
         return 0;
     }
     if (enckey_expected33[0] != enckey33[0]) {

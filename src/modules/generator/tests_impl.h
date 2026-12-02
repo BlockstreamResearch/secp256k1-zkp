@@ -101,7 +101,7 @@ static void test_shallue_van_de_woestijne(void) {
             shallue_van_de_woestijne(&ge, &fe);
             CHECK(secp256k1_ge_is_valid_var(&ge));
             secp256k1_ge_to_storage(&ges, &ge);
-            CHECK(secp256k1_memcmp_var(&ges, &results[i * 2 + s], sizeof(secp256k1_ge_storage)) == 0);
+            CHECK(memcmp(&ges, &results[i * 2 + s], sizeof(secp256k1_ge_storage)) == 0);
         }
     }
 }
@@ -155,11 +155,11 @@ static void test_generator_generate(void) {
         CHECK(secp256k1_generator_generate_blinded(CTX, &gen, v, s));
         secp256k1_generator_load(&ge, &gen);
         secp256k1_ge_to_storage(&ges, &ge);
-        CHECK(secp256k1_memcmp_var(&ges, &results[i - 1], sizeof(secp256k1_ge_storage)) == 0);
+        CHECK(memcmp(&ges, &results[i - 1], sizeof(secp256k1_ge_storage)) == 0);
         CHECK(secp256k1_generator_generate(CTX, &gen, v));
         secp256k1_generator_load(&ge, &gen);
         secp256k1_ge_to_storage(&ges, &ge);
-        CHECK(secp256k1_memcmp_var(&ges, &results[i - 1], sizeof(secp256k1_ge_storage)) == 0);
+        CHECK(memcmp(&ges, &results[i - 1], sizeof(secp256k1_ge_storage)) == 0);
     }
 
     /* There is no range restriction on the value, but the blinder must be a
@@ -182,7 +182,7 @@ static void test_generator_fixed_vector(void) {
 
     CHECK(secp256k1_generator_parse(CTX, &parse, two_g));
     CHECK(secp256k1_generator_serialize(CTX, result, &parse));
-    CHECK(secp256k1_memcmp_var(two_g, result, 33) == 0);
+    CHECK(memcmp(two_g, result, 33) == 0);
 
     result[0] = 0x0a;
     CHECK(secp256k1_generator_parse(CTX, &parse, result));
@@ -301,7 +301,7 @@ static void test_pedersen_internal(void) {
         CHECK(secp256k1_pedersen_commit(CTX, &commits[i], &blinds[i * 32], values[i], secp256k1_generator_h));
         CHECK(secp256k1_pedersen_commitment_serialize(CTX, result, &commits[i]));
         CHECK(secp256k1_pedersen_commitment_parse(CTX, &parse, result));
-        CHECK(secp256k1_memcmp_var(&commits[i], &parse, 33) == 0);
+        CHECK(memcmp(&commits[i], &parse, 33) == 0);
     }
     CHECK(secp256k1_pedersen_verify_tally(CTX, cptr, inputs, &cptr[inputs], outputs));
     CHECK(secp256k1_pedersen_verify_tally(CTX, &cptr[inputs], outputs, cptr, inputs));
@@ -365,7 +365,7 @@ static void test_pedersen_commitment_fixed_vector(void) {
 
     CHECK(secp256k1_pedersen_commitment_parse(CTX, &parse, two_g));
     CHECK(secp256k1_pedersen_commitment_serialize(CTX, result, &parse));
-    CHECK(secp256k1_memcmp_var(two_g, result, 33) == 0);
+    CHECK(memcmp(two_g, result, 33) == 0);
 
     result[0] = 0x08;
     CHECK(secp256k1_pedersen_commitment_parse(CTX, &parse, result));
@@ -392,7 +392,7 @@ static void test_generator_ctx_sha256(void) {
     /* Outputs must differ if custom compression was used */
     CHECK(secp256k1_generator_serialize(ctx, out_default, &gen_default) == 1);
     CHECK(secp256k1_generator_serialize(ctx, out_custom, &gen_custom) == 1);
-    CHECK(secp256k1_memcmp_var(out_default, out_custom, 33) != 0);
+    CHECK(memcmp(out_default, out_custom, 33) != 0);
 
     secp256k1_context_destroy(ctx);
 }

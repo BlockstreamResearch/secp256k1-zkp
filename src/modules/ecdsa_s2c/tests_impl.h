@@ -23,13 +23,13 @@ static void test_ecdsa_s2c_tagged_hash(void) {
     secp256k1_s2c_ecdsa_data_sha256_tagged(&sha_optimized);
     secp256k1_sha256_finalize(hash_ctx, &sha, output);
     secp256k1_sha256_finalize(hash_ctx, &sha_optimized, output_optimized);
-    CHECK(secp256k1_memcmp_var(output, output_optimized, 32) == 0);
+    CHECK(memcmp(output, output_optimized, 32) == 0);
 
     secp256k1_sha256_initialize_tagged(hash_ctx, &sha, tag_point, sizeof(tag_point));
     secp256k1_s2c_ecdsa_point_sha256_tagged(&sha_optimized);
     secp256k1_sha256_finalize(hash_ctx, &sha, output);
     secp256k1_sha256_finalize(hash_ctx, &sha_optimized, output_optimized);
-    CHECK(secp256k1_memcmp_var(output, output_optimized, 32) == 0);
+    CHECK(memcmp(output, output_optimized, 32) == 0);
 }
 
 static void run_s2c_opening_test(void) {
@@ -69,7 +69,7 @@ static void run_s2c_opening_test(void) {
          * points' x-coordinates are uniformly random */
         if (secp256k1_ecdsa_s2c_opening_parse(CTX, &opening, input) == 1) {
             CHECK(secp256k1_ecdsa_s2c_opening_serialize(CTX, output, &opening) == 1);
-            CHECK(secp256k1_memcmp_var(output, input, sizeof(output)) == 0);
+            CHECK(memcmp(output, input, sizeof(output)) == 0);
         }
         testrand256(&input[1]);
         /* Set pubkey oddness tag to first bit of input[1] */
@@ -179,7 +179,7 @@ static void test_ecdsa_s2c_fixed_vectors(void) {
         secp256k1_ecdsa_signature signature;
         CHECK(secp256k1_ecdsa_s2c_sign(CTX, &signature, &s2c_opening, message, privkey, test->s2c_data) == 1);
         CHECK(secp256k1_ecdsa_s2c_opening_serialize(CTX, opening_ser, &s2c_opening) == 1);
-        CHECK(secp256k1_memcmp_var(test->expected_s2c_opening, opening_ser, sizeof(opening_ser)) == 0);
+        CHECK(memcmp(test->expected_s2c_opening, opening_ser, sizeof(opening_ser)) == 0);
         CHECK(secp256k1_ecdsa_s2c_verify_commit(CTX, &signature, test->s2c_data, &s2c_opening) == 1);
     }
 }
@@ -255,7 +255,7 @@ static void test_ecdsa_anti_exfil_signer_commit(void) {
         const ecdsa_s2c_test *test = &ecdsa_s2c_tests[i];
         CHECK(secp256k1_ecdsa_anti_exfil_signer_commit(CTX, &s2c_opening, message, privkey, test->s2c_data) == 1);
         CHECK(secp256k1_ecdsa_s2c_opening_serialize(CTX, buf, &s2c_opening) == 1);
-        CHECK(secp256k1_memcmp_var(test->expected_s2c_exfil_opening, buf, sizeof(buf)) == 0);
+        CHECK(memcmp(test->expected_s2c_exfil_opening, buf, sizeof(buf)) == 0);
     }
 }
 
@@ -321,7 +321,7 @@ static void test_ecdsa_anti_exfil(void) {
         CHECK(secp256k1_ecdsa_verify(CTX, &signature, host_msg, &signer_pubkey) == 1);
         CHECK(secp256k1_anti_exfil_host_verify(CTX, &signature, host_msg, &signer_pubkey, host_nonce_contribution, &s2c_opening) == 0);
         CHECK(secp256k1_anti_exfil_host_verify(CTX, &signature, host_msg, &signer_pubkey, bad_nonce_contribution, &s2c_opening) == 1);
-        CHECK(secp256k1_memcmp_var(&s2c_opening, &orig_opening, sizeof(s2c_opening)) != 0);
+        CHECK(memcmp(&s2c_opening, &orig_opening, sizeof(s2c_opening)) != 0);
     }
 }
 
@@ -342,7 +342,7 @@ static void test_ecdsa_s2c_ctx_sha256(void) {
     CHECK(secp256k1_ecdsa_s2c_sign(ctx, &out_custom, &opening_custom, msg32, sk, s2c_data));
     CHECK(sha256_ecdsa_s2c_called);
     /* Outputs must differ if custom compression was used */
-    CHECK(secp256k1_memcmp_var(out_default.data, out_custom.data, 64) != 0);
+    CHECK(memcmp(out_default.data, out_custom.data, 64) != 0);
 
     /* Commitment verification also hashes through the ctx: under the same
      * override it must accept the opening, while the default context must
@@ -374,7 +374,7 @@ static void test_ecdsa_anti_exfil_signer_commit_ctx_sha256(void) {
     CHECK(sha256_anti_exfil_commit_called);
     CHECK(secp256k1_ecdsa_s2c_opening_serialize(ctx, out_custom, &opening_custom) == 1);
     /* Outputs must differ if custom compression was used */
-    CHECK(secp256k1_memcmp_var(out_default, out_custom, 33) != 0);
+    CHECK(memcmp(out_default, out_custom, 33) != 0);
 
     /* Run the full anti-exfil protocol under the same override: the host must
      * accept the signature against the signer's commitment, while the default

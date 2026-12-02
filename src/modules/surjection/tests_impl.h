@@ -857,7 +857,7 @@ static void test_surjectionproof_generate_changes_s_values(void) {
     CHECK(secp256k1_surjectionproof_verify(CTX, &proof_b, ephemeral_input_tags, n_inputs, &ephemeral_output_tag) == 1);
 
     for (i = 0; i < n_used; i++) {
-        CHECK(secp256k1_memcmp_var(&proof_a.data[32 + 32 * i], &proof_b.data[32 + 32 * i], 32) != 0);
+        CHECK(memcmp(&proof_a.data[32 + 32 * i], &proof_b.data[32 + 32 * i], 32) != 0);
     }
 }
 
@@ -891,7 +891,7 @@ static void test_surjectionproof_ctx_sha256(void) {
     CHECK(secp256k1_surjectionproof_serialize(ctx, serialized_custom, &serialized_len, &proof));
     CHECK(sha256_surjection_called);
     /* Outputs must differ if custom compression was used */
-    CHECK(secp256k1_memcmp_var(serialized_default, serialized_custom, serialized_len) != 0);
+    CHECK(memcmp(serialized_default, serialized_custom, serialized_len) != 0);
 
     /* Verification also hashes through the ctx: under the same override it must
      * accept the custom proof, while the default context must reject it. */

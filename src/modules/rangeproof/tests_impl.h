@@ -97,7 +97,7 @@ static void test_rangeproof_api_internal(void) {
         CHECK(max_value >= val);
         CHECK(value_out == val);
         CHECK(message_len == sizeof(message_out));
-        CHECK(secp256k1_memcmp_var(message, message_out, sizeof(message_out)) == 0);
+        CHECK(memcmp(message, message_out, sizeof(message_out)) == 0);
 
         /* blindout may be NULL */
         CHECK(secp256k1_rangeproof_rewind(CTX, NULL, &value_out, message_out, &message_len, commit.data, &min_value, &max_value, &commit, proof, len, ext_commit, ext_commit_len, secp256k1_generator_h) != 0);
@@ -240,13 +240,13 @@ static void test_rangeproof(void) {
             mlen = 4096;
             CHECK(secp256k1_rangeproof_rewind(CTX, blindout, &vout, message, &mlen, commit.data, &minv, &maxv, &commit, proof, len, NULL, 0, secp256k1_generator_h));
             if (input_message != NULL) {
-                CHECK(secp256k1_memcmp_var(message, input_message, input_message_len) == 0);
+                CHECK(memcmp(message, input_message, input_message_len) == 0);
             }
             for (j = input_message_len; j < mlen; j++) {
                 CHECK(message[j] == 0);
             }
             CHECK(mlen <= 4096);
-            CHECK(secp256k1_memcmp_var(blindout, blind, 32) == 0);
+            CHECK(memcmp(blindout, blind, 32) == 0);
             CHECK(vout == v);
             CHECK(minv <= v);
             CHECK(maxv >= v);
@@ -257,7 +257,7 @@ static void test_rangeproof(void) {
             CHECK(len <= 73);
             CHECK(len <= secp256k1_rangeproof_max_size(CTX, v, 0));
             CHECK(secp256k1_rangeproof_rewind(CTX, blindout, &vout, NULL, NULL, commit.data, &minv, &maxv, &commit, proof, len, NULL, 0, secp256k1_generator_h));
-            CHECK(secp256k1_memcmp_var(blindout, blind, 32) == 0);
+            CHECK(memcmp(blindout, blind, 32) == 0);
             CHECK(vout == v);
             CHECK(minv == v);
             CHECK(maxv == v);
@@ -270,7 +270,7 @@ static void test_rangeproof(void) {
             CHECK(!secp256k1_rangeproof_rewind(CTX, blindout, &vout, NULL, NULL, commit.data, &minv, &maxv, &commit, proof, len, NULL, 0, secp256k1_generator_h));
             CHECK(!secp256k1_rangeproof_rewind(CTX, blindout, &vout, NULL, NULL, commit.data, &minv, &maxv, &commit, proof, len, message_long, sizeof(message_long), secp256k1_generator_h));
             CHECK(secp256k1_rangeproof_rewind(CTX, blindout, &vout, NULL, NULL, commit.data, &minv, &maxv, &commit, proof, len, message_short, sizeof(message_short), secp256k1_generator_h));
-            CHECK(secp256k1_memcmp_var(blindout, blind, 32) == 0);
+            CHECK(memcmp(blindout, blind, 32) == 0);
             CHECK(vout == v);
             CHECK(minv == v);
             CHECK(maxv == v);
@@ -340,7 +340,7 @@ static void test_rangeproof(void) {
             CHECK(message[j] == 0);
         }
         CHECK(mlen <= 4096);
-        CHECK(secp256k1_memcmp_var(blindout, blind, 32) == 0);
+        CHECK(memcmp(blindout, blind, 32) == 0);
 
         CHECK(minv <= v);
         CHECK(maxv >= v);
@@ -404,8 +404,8 @@ static void test_rangeproof_null_blinder(void) {
         testrand256(&msg[96]);
         CHECK(secp256k1_rangeproof_sign(CTX, proof, &len, v, &commit, blind, commit.data, 0, 3, v, msg, sizeof(msg), NULL, 0, secp256k1_generator_h));
         CHECK(secp256k1_rangeproof_rewind(CTX, blind_out, &value_out, msg_out, &msg_len, commit.data, &minv, &maxv, &commit, proof, len, NULL, 0, secp256k1_generator_h) != 0);
-        CHECK(secp256k1_memcmp_var(blind, blind_out, sizeof(blind)) == 0);
-        CHECK(secp256k1_memcmp_var(msg, msg_out, sizeof(msg)) == 0);
+        CHECK(memcmp(blind, blind_out, sizeof(blind)) == 0);
+        CHECK(memcmp(msg, msg_out, sizeof(msg)) == 0);
         CHECK(value_out == v);
         CHECK(minv == v);
         CHECK(maxv == v + 7);
@@ -520,7 +520,7 @@ static void test_single_value_proof(uint64_t val) {
     CHECK(min_val_out == val);
     CHECK(max_val_out == val);
     CHECK(m_len_out == 0);
-    CHECK(secp256k1_memcmp_var(blind, blind_out, 32) == 0);
+    CHECK(memcmp(blind, blind_out, 32) == 0);
     for (m_len_out = 0; m_len_out < sizeof(message_out); m_len_out++) {
         CHECK(message_out[m_len_out] == 0);
     }
@@ -677,7 +677,7 @@ static void test_rangeproof_fixed_vectors(void) {
         secp256k1_generator_h
     ));
 
-    CHECK(secp256k1_memcmp_var(blind, blind_1, 32) == 0);
+    CHECK(memcmp(blind, blind_1, 32) == 0);
     CHECK(value == 86);
     CHECK(min_value == 86);
     CHECK(max_value == 25586);
@@ -748,12 +748,12 @@ static void test_rangeproof_fixed_vectors(void) {
         secp256k1_generator_h
     ));
 
-    CHECK(secp256k1_memcmp_var(blind, blind_2, 32) == 0);
+    CHECK(memcmp(blind, blind_2, 32) == 0);
     CHECK(value == 11);
     CHECK(min_value == 0);
     CHECK(max_value == 15);
     CHECK(m_len == 192); /* length of the sidechannel in the proof */
-    CHECK(secp256k1_memcmp_var(message, message_2, sizeof(message_2)) == 0);
+    CHECK(memcmp(message, message_2, sizeof(message_2)) == 0);
     for (i = sizeof(message_2); i < m_len; i++) {
         CHECK(message[i] == 0);
     }
@@ -805,7 +805,7 @@ static void test_rangeproof_fixed_vectors(void) {
         NULL, 0,
         secp256k1_generator_h
     ));
-    CHECK(secp256k1_memcmp_var(blind, blind_3, 32) == 0);
+    CHECK(memcmp(blind, blind_3, 32) == 0);
     CHECK(value == UINT64_MAX);
     CHECK(min_value == UINT64_MAX);
     CHECK(max_value == UINT64_MAX);
@@ -850,7 +850,7 @@ static void test_rangeproof_fixed_vectors_reproducible_helper(unsigned char *vec
         NULL, 0,
         secp256k1_generator_h
     ));
-    CHECK(secp256k1_memcmp_var(blind_r, vector_blind, sizeof(vector_blind)) == 0);
+    CHECK(memcmp(blind_r, vector_blind, sizeof(vector_blind)) == 0);
 }
 
 static void test_rangeproof_fixed_vectors_reproducible(void) {
@@ -1207,12 +1207,12 @@ static void test_rangeproof_fixed_vectors_reproducible(void) {
         CHECK(p_len <= secp256k1_rangeproof_max_size(CTX, value, min_bits));
         CHECK(p_len == sizeof(proof));
         CHECK(p_len == sizeof(vector_0));
-        CHECK(secp256k1_memcmp_var(proof, vector_0, p_len) == 0);
+        CHECK(memcmp(proof, vector_0, p_len) == 0);
 
         test_rangeproof_fixed_vectors_reproducible_helper(vector_0, sizeof(vector_0), commit_0, &value_r, &min_value_r, &max_value_r, message_r, &m_len_r);
         CHECK(value_r == value);
         CHECK(m_len_r == m_len);
-        CHECK(secp256k1_memcmp_var(message_r, message, m_len_r) == 0);
+        CHECK(memcmp(message_r, message, m_len_r) == 0);
         CHECK(min_value_r == min_value);
         CHECK(max_value_r == UINT64_MAX);
         memset(message_r, 0, sizeof(message_r));
@@ -1259,12 +1259,12 @@ static void test_rangeproof_fixed_vectors_reproducible(void) {
         CHECK(p_len <= secp256k1_rangeproof_max_size(CTX, value, min_bits));
         CHECK(p_len == sizeof(proof));
         CHECK(p_len == sizeof(vector_1));
-        CHECK(secp256k1_memcmp_var(proof, vector_1, p_len) == 0);
+        CHECK(memcmp(proof, vector_1, p_len) == 0);
 
         test_rangeproof_fixed_vectors_reproducible_helper(vector_1, sizeof(vector_1), commit_1, &value_r, &min_value_r, &max_value_r, message_r, &m_len_r);
         CHECK(value_r == value);
         CHECK(m_len_r == m_len);
-        CHECK(secp256k1_memcmp_var(message_r, message, m_len_r) == 0);
+        CHECK(memcmp(message_r, message, m_len_r) == 0);
         CHECK(min_value_r == 3);
         CHECK(max_value_r == 73);
         memset(message_r, 0, sizeof(message_r));
@@ -1303,12 +1303,12 @@ static void test_rangeproof_fixed_vectors_reproducible(void) {
         CHECK(p_len <= secp256k1_rangeproof_max_size(CTX, value, min_bits));
         CHECK(p_len == sizeof(proof));
         CHECK(p_len == sizeof(vector_2));
-        CHECK(secp256k1_memcmp_var(proof, vector_2, p_len) == 0);
+        CHECK(memcmp(proof, vector_2, p_len) == 0);
 
         test_rangeproof_fixed_vectors_reproducible_helper(vector_2, sizeof(vector_2), commit_2, &value_r, &min_value_r, &max_value_r, message_r, &m_len_r);
         CHECK(value_r == value);
         CHECK(m_len_r == m_len);
-        CHECK(secp256k1_memcmp_var(message_r, message, m_len_r) == 0);
+        CHECK(memcmp(message_r, message, m_len_r) == 0);
         CHECK(min_value_r == INT64_MAX-1);
         CHECK(max_value_r == INT64_MAX);
         memset(message_r, 0, sizeof(message_r));
@@ -1344,7 +1344,7 @@ static void test_rangeproof_ctx_sha256(void) {
     CHECK(secp256k1_rangeproof_sign(ctx, proof_custom, &len, 0, &commit, blind, commit.data, 0, 0, 1, NULL, 0, NULL, 0, secp256k1_generator_h));
     CHECK(sha256_rangeproof_called);
     /* Outputs must differ if custom compression was used */
-    CHECK(secp256k1_memcmp_var(proof_default, proof_custom, len) != 0);
+    CHECK(memcmp(proof_default, proof_custom, len) != 0);
 
     /* Verification also hashes through the ctx: under the same override it must
      * accept the custom proof, while the default context must reject it. */
@@ -1359,7 +1359,7 @@ static void test_rangeproof_ctx_sha256(void) {
      * through the caller's ctx. */
     CHECK(secp256k1_rangeproof_rewind(ctx, blind_out, &value_out, NULL, NULL, commit.data, &min_value, &max_value, &commit, proof_custom, len, NULL, 0, secp256k1_generator_h) == 1);
     CHECK(value_out == 1);
-    CHECK(secp256k1_memcmp_var(blind_out, blind, 32) == 0);
+    CHECK(memcmp(blind_out, blind, 32) == 0);
 
     secp256k1_context_destroy(ctx);
 }

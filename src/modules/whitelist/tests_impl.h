@@ -206,7 +206,7 @@ static void test_whitelist_ctx_sha256(void) {
     slen = sizeof(ser_custom);
     CHECK(secp256k1_whitelist_signature_serialize(ctx, ser_custom, &slen, &sig_custom) == 1);
     /* Outputs must differ if custom compression was used */
-    CHECK(secp256k1_memcmp_var(ser_default, ser_custom, sizeof(ser_default)) != 0);
+    CHECK(memcmp(ser_default, ser_custom, sizeof(ser_default)) != 0);
 
     /* Verification also hashes through the ctx: under the same override it must
      * accept the custom signature (sign and verify stay consistent), while the
